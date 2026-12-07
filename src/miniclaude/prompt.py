@@ -22,4 +22,7 @@ def build_system_prompt(workspace: Path) -> str:
     memory_file = workspace / MEMORY_FILE_NAME
     if not memory_file.exists():
         return SYSTEM_PROMPT
-    return f"{SYSTEM_PROMPT}\n\n# {MEMORY_FILE_NAME}\n\n{memory_file.read_text(encoding='utf-8')}"
+    contents = memory_file.read_text(encoding="utf-8")
+    if not contents.strip():
+        return SYSTEM_PROMPT
+    return f"{SYSTEM_PROMPT}\n\n# {MEMORY_FILE_NAME}\n\n{contents}"
