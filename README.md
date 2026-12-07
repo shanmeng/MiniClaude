@@ -30,6 +30,16 @@ Every tool call goes through a permission policy loaded from `<workspace>/.minic
 
 `deny` beats `ask`, which beats `allow`. Rule syntax and matching are described in [PRD §F2](docs/PRD.md).
 
+## HW5 submission
+
+| Deliverable | Where |
+|---|---|
+| Custom skill, v1 and v2 | [`/tdd-ac`](.claude/skills/tdd-ac/): v1 is [`versions/v1.md`](.claude/skills/tdd-ac/versions/v1.md), v2 is [`versions/v2.md`](.claude/skills/tdd-ac/versions/v2.md), and the current version, v3, is [`SKILL.md`](.claude/skills/tdd-ac/SKILL.md) (the file Claude Code loads). [`CHANGELOG.md`](.claude/skills/tdd-ac/CHANGELOG.md) ties each change to the run and screenshot that caused it. Used on F3, F4 and F5. |
+| MCP configuration | [`.mcp.json`](.mcp.json) (GitHub's remote MCP server, token from `$GITHUB_PAT`) and the per-tool rules in [`.claude/settings.json`](.claude/settings.json). Setup steps: [`docs/hw5/mcp-setup.md`](docs/hw5/mcp-setup.md). |
+| MCP demonstration | Issues [#1](https://github.com/shanmeng/MiniClaude/issues/1), [#2](https://github.com/shanmeng/MiniClaude/issues/2) and [#4](https://github.com/shanmeng/MiniClaude/issues/4) and [PR #3](https://github.com/shanmeng/MiniClaude/pull/3) were created through MCP. #1 was fixed with `/tdd-ac` and closed by merging #3. |
+| Screenshots and session log | [`docs/hw5/screenshots/`](docs/hw5/screenshots/) (53) and the annotated [`docs/hw5/session-log.md`](docs/hw5/session-log.md). |
+| Retrospective | [`docs/hw5/retrospective.md`](docs/hw5/retrospective.md) |
+
 ## Docs
 
 - [Product requirements](docs/PRD.md)
