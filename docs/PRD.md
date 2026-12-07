@@ -95,6 +95,20 @@ Acceptance criteria:
 4. `miniclaude run` uses the system prompt built for its `--workspace`, not for the current
    directory.
 
+### F5. Readable MINICLAUDE.md read errors (HW5: GitHub issue #1, built with `/tdd-ac`)
+
+F4 reads `<workspace>/MINICLAUDE.md` with no error handling, so a file that cannot be read crashes
+`miniclaude run` with a Python traceback. Decision from issue #1: fail fast with a readable
+error, as settings-file errors do (AD6, F3), instead of skipping the file.
+
+Acceptance criteria:
+
+1. If `<workspace>/MINICLAUDE.md` exists but cannot be read (for example, it is a directory),
+   `miniclaude run` prints one `error: ` line to stderr that names the file, exits with code 2,
+   shows no traceback, and makes no API call.
+2. If the file is not valid UTF-8, the `error: ` line names the file and says it must be UTF-8
+   text. The run exits with code 2 and makes no API call.
+
 ### Backlog (Project 3, not yet specified)
 
 - Sessions persisted to `.miniclaude/sessions/*.jsonl`, plus `--continue`.
