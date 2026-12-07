@@ -19,7 +19,7 @@ from miniclaude.llm.provider import AnthropicProvider, LLMProvider
 from miniclaude.loop import DEFAULT_MAX_STEPS, AgentLoop, RunResult
 from miniclaude.permissions.approval import Approver
 from miniclaude.permissions.policy import PermissionPolicy
-from miniclaude.prompt import build_system_prompt
+from miniclaude.prompt import MEMORY_FILE_NAME, build_system_prompt
 from miniclaude.tools.builtin import default_tools
 from miniclaude.tools.registry import ToolRegistry
 
@@ -78,6 +78,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         system = build_system_prompt(workspace)
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except UnicodeDecodeError:
+        print(f"error: {workspace / MEMORY_FILE_NAME} must be UTF-8 text", file=sys.stderr)
         return EXIT_USAGE
 
     # Search from the user's cwd, not from this module's location.
