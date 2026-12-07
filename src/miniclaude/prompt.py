@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+MEMORY_FILE_NAME = "MINICLAUDE.md"
+
 SYSTEM_PROMPT = """\
 You are MiniClaude, a coding agent working in the user's repository from a terminal.
 
@@ -17,4 +19,7 @@ is done, reply with a short summary of what you changed and anything the user sh
 
 def build_system_prompt(workspace: Path) -> str:
     """Return the system prompt for the given workspace."""
-    return SYSTEM_PROMPT
+    memory_file = workspace / MEMORY_FILE_NAME
+    if not memory_file.exists():
+        return SYSTEM_PROMPT
+    return f"{SYSTEM_PROMPT}\n\n# {MEMORY_FILE_NAME}\n\n{memory_file.read_text(encoding='utf-8')}"
