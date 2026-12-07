@@ -26,6 +26,7 @@ from miniclaude.events import AssistantText, ToolCallFinished, ToolCallStarted
 from miniclaude.llm.fake import FakeProvider, text_response, tool_response, tool_use
 from miniclaude.llm.types import Message, ModelResponse, TextBlock, ToolResultBlock, ToolSpec
 from miniclaude.loop import RunResult
+from miniclaude.prompt import build_system_prompt
 from miniclaude.tools.base import ToolOutput
 
 _ENV_VARS = ("ANTHROPIC_API_KEY", "MINICLAUDE_MODEL")
@@ -386,6 +387,19 @@ def test_run_denies_absolute_path_to_env_inside_workspace(
     tool_result = _sent_tool_result(scripted_provider)
     assert tool_result.is_error
     assert "hunter2" not in tool_result.content
+
+
+def test_run_sends_system_prompt_built_for_workspace_not_cwd(
+    clean_env: Path, scripted_provider: type[_ScriptedProviderSpy]
+) -> None:  # F4-AC4: clean_env is the cwd; the workspace is a different folder
+    (clean_env / "MINICLAUDE.md").write_text("From the cwd.\n", encoding="utf-8")
+    workspace = clean_env / "project"
+    workspace.mkdir()
+    (workspace / "MINICLAUDE.md").write_text("From the workspace.\n", encoding="utf-8")
+    scripted_provider.script = [text_response("Done.")]
+    main(["run", "goal", "--workspace", str(workspace)])
+    [provider] = scripted_provider.instances
+    assert provider.calls[0].system == build_system_prompt(workspace)
 
 
 @pytest.mark.parametrize(
