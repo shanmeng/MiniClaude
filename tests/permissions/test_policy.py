@@ -321,3 +321,22 @@ def test_policy_file_with_invalid_json_is_rejected_naming_the_file(tmp_path: Pat
 
     with pytest.raises(ValueError, match=re.escape(str(path))):
         PermissionPolicy.from_file(path)
+
+
+# F3-AC1
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param('{"permissions": {"alow": ["read_file"]}}', id="unknown-key"),
+        pytest.param('{"permissions": {"allow": "read_file"}}', id="wrong-type"),
+        pytest.param('{"permissions": {"allow": ["read_file"],}}', id="invalid-json"),
+    ],
+)
+def test_settings_error_message_omits_the_pydantic_docs_url(tmp_path: Path, content: str) -> None:
+    path = tmp_path / "settings.json"
+    path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(ValueError) as exc_info:
+        PermissionPolicy.from_file(path)
+
+    assert "errors.pydantic.dev" not in str(exc_info.value)
