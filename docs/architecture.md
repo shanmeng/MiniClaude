@@ -18,7 +18,7 @@ user goal
 
 ```
 src/miniclaude/
-  cli.py                  # entry point: `miniclaude run|chat`
+  cli.py                  # entry point: `miniclaude run|chat`; config and MINICLAUDE.md errors exit 2 (F5)
   loop.py                 # AgentLoop, RunResult
   events.py               # typed loop events (AssistantText, ToolCallStarted, ToolCallFinished)
   prompt.py               # SYSTEM_PROMPT, build_system_prompt(): appends <workspace>/MINICLAUDE.md (F4)

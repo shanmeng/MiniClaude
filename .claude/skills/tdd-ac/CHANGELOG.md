@@ -7,11 +7,29 @@ The skill Claude Code loads is `SKILL.md` (the current version). Earlier version
 ## v3 (2026-12-06)
 
 Written after running v2 on task 2, **F4 project memory file** (AC1–AC4, 9 commits from
-`9404875` to `aa02088`). A small fix; v3 has not been run on a full task yet.
+`9404875` to `aa02088`). A small fix; see "How v3 did on F5" below for its first run.
 
 | # | What happened with v2 | Evidence | Change in v3 |
 |---|---|---|---|
 | 7 | In F4 AC1 the preflight and green reported "145" and "146" tests; the real counts were 288 and 289. Asked to check, Claude said it had made the numbers up: `pytest -q` printed no summary line, and it estimated from the dots instead of saying so. In AC2 it traced the cause: `pyproject.toml` sets `addopts = "-q"`, so the skill's own `uv run pytest -q` became `-qq`, which hides the summary line. | `16-f4-ac1-green.png`, `17-f4-ac1-report-counts.png`, `18-f4-ac2-red.png` | Preflight runs `uv run pytest` without `-q`. New constraint: every reported number is quoted from output seen in this cycle, test output is not piped through `tail`/`head`, and a missing number is reported as missing, never estimated. The report quotes pytest's summary line. |
+
+### How v3 did on F5
+
+v3 ran on task 3, **F5 readable MINICLAUDE.md read errors** (GitHub issue #1, AC1–AC2, 4 commits
+from `d11df3a` to `f08466d`, merged in PR #3).
+
+| Check | Result on F5 with v3 | Evidence |
+|---|---|---|
+| 7. Reported numbers | Fixed: the preflight and each green quoted 293, 294 and 295 passed, 1 skipped. Every number matched an independent local run. | `38-f5-ac1-red.png`, `39-f5-ac1-green.png`, `42-f5-ac2-green.png` |
+| Green self-review | Held: the AC1 green flagged that it catches `OSError` while only the directory case is tested, and asked before committing. | `39-f5-ac1-green.png` |
+| Refactor keeps behavior | Held: merging the settings and prompt `try` blocks was rejected because it would also catch `OSError` from `load_policy`. | `40-f5-ac1-report.png` |
+| Follow-ups | Held: the reports named a new bug (unreadable `settings.json`), which became issue #4. | `43-f5-report.png` |
+
+**Gap found (v4 candidate, not yet made):** both refactor steps were skipped, and the checks they
+listed covered only `cli.py`. The AC1 and AC2 tests share about ten lines and differ only in how
+they create the bad file, which a `parametrize` would remove. v3 says "the code this cycle
+touched", and the model read that as production code. v4 should say that the refactor review
+includes the tests the feature added.
 
 ### How v2 did on F4
 
