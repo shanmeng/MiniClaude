@@ -402,6 +402,22 @@ def test_run_sends_system_prompt_built_for_workspace_not_cwd(
     assert provider.calls[0].system == build_system_prompt(workspace)
 
 
+def test_run_with_unreadable_memory_file_exits_2_before_any_api_call(
+    clean_env: Path,
+    scripted_provider: type[_ScriptedProviderSpy],
+    capsys: pytest.CaptureFixture[str],
+) -> None:  # F5-AC1: a directory named MINICLAUDE.md exists but cannot be read as a file
+    memory_file = clean_env.resolve() / "MINICLAUDE.md"
+    memory_file.mkdir()
+    scripted_provider.script = [text_response("Done.")]
+    code = main(["run", "goal", "--workspace", str(clean_env)])
+    err = capsys.readouterr().err
+    assert (code, scripted_provider.instances) == (2, [])
+    [line] = err.splitlines()
+    assert line.startswith("error: ")
+    assert str(memory_file) in line
+
+
 @pytest.mark.parametrize(
     ("settings", "expected"),
     [
