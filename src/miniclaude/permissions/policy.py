@@ -9,6 +9,7 @@ from pathlib import Path, PurePath
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic_core import ErrorDetails
 
 from miniclaude.permissions.rules import Rule, parse_rule
 
@@ -30,6 +31,12 @@ def split_command(command: str) -> list[str]:
     """Split a bash command on &&, ||, ;, &, | and newlines into its non-empty, stripped parts."""
     stripped = (part.strip() for part in _COMMAND_SEPARATORS.split(command))
     return [part for part in stripped if part]
+
+
+def _format_problem(error: ErrorDetails) -> str:
+    """Format one validation error as "<location>: <message>", or just the message if unlocated."""
+    location = ".".join(str(part) for part in error["loc"])
+    return f"{location}: {error['msg']}" if location else error["msg"]
 
 
 class _PermissionsConfig(BaseModel):
@@ -73,12 +80,7 @@ class PermissionPolicy:
         try:
             settings = _SettingsFile.model_validate_json(path.read_text(encoding="utf-8"))
         except ValidationError as exc:  # also covers malformed JSON
-            problems = "\n".join(
-                f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
-                if error["loc"]
-                else error["msg"]
-                for error in exc.errors(include_url=False)
-            )
+            problems = "\n".join(_format_problem(error) for error in exc.errors())
             raise ValueError(f"Invalid permission settings in {path}:\n{problems}") from exc
         permissions = settings.permissions
         return cls(
