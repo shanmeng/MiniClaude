@@ -11,7 +11,7 @@ Requirements, acceptance criteria and architecture decisions are imported below.
 @docs/PRD.md
 @docs/architecture.md
 
-**Current state:** F1 has landed: `cli.py` (`miniclaude run`), `loop.py`, `events.py`, `prompt.py`, `llm/` (types, `AnthropicProvider`, `FakeProvider`) and `tools/` (registry, workspace confinement, the four built-in tools). See `docs/plans/f1-agent-loop.md`, including its "Deviations from the plan" section. F2 has landed: `permissions/` (`rules.py`, `policy.py`, `approval.py`), gating in `AgentLoop`, and the CLI's y/n `terminal_approver`, with rules loaded from `<workspace>/.miniclaude/settings.json` (an empty, all-`ASK` policy if absent). See `docs/plans/f2-permission-policy.md`. Next: Project 3 (F3+). When a planned module lands, update this line.
+**Current state:** F1 has landed: `cli.py` (`miniclaude run`), `loop.py`, `events.py`, `prompt.py`, `llm/` (types, `AnthropicProvider`, `FakeProvider`) and `tools/` (registry, workspace confinement, the four built-in tools). See `docs/plans/f1-agent-loop.md`, including its "Deviations from the plan" section. F2 has landed: `permissions/` (`rules.py`, `policy.py`, `approval.py`), gating in `AgentLoop`, and the CLI's y/n `terminal_approver`, with rules loaded from `<workspace>/.miniclaude/settings.json` (an empty, all-`ASK` policy if absent). See `docs/plans/f2-permission-policy.md`. F3 has landed: settings-file errors name the file and list each problem as `<location>: <message>` (`_format_problem` in `permissions/policy.py`), built with the `/tdd-ac` skill (`.claude/skills/tdd-ac/`). Next: F4 (`MINICLAUDE.md` project memory), then the Project 3 backlog. When a planned module lands, update this line.
 
 ## Tech stack
 
@@ -68,7 +68,7 @@ Flow: `cli.py` → `AgentLoop` (`loop.py`) → `LLMProvider` / `ToolRegistry` / 
 - **Live tests.** Anything that calls the real Anthropic API is marked `@pytest.mark.live`. `tests/conftest.py` skips these unless `ANTHROPIC_API_KEY` is set.
 - **Layout.** `tests/` mirrors `src/miniclaude/` (`permissions/policy.py` → `tests/permissions/test_policy.py`). Test names describe behavior: `test_deny_rule_beats_allow_rule`.
 - **One behavior per test.** Prefer several small tests or `pytest.mark.parametrize` over one test with many asserts. Each PRD acceptance criterion maps to at least one test, named or commented with its ID (for example `# F2-AC3`).
-- **TDD for F2 (permission policy).** Strict red → green → refactor, one acceptance criterion at a time:
+- **TDD for F2 and later features.** Strict red → green → refactor, one acceptance criterion at a time. From F3 on, run each AC with `/tdd-ac <feature> <AC>` (`.claude/skills/tdd-ac/SKILL.md`), which encodes the steps below:
   1. **Red:** write the failing test(s) only, run them, confirm they fail for the right reason, then commit with `test(permissions): red - <criterion>`.
   2. **Green:** write the minimum code to pass, run the full suite, then commit with `feat(permissions): green - <criterion>`.
   3. **Refactor:** clean up with all tests still green, then commit with `refactor(permissions): <what>` (skip if there is nothing to clean up).
@@ -85,7 +85,7 @@ Flow: `cli.py` → `AgentLoop` (`loop.py`) → `LLMProvider` / `ToolRegistry` / 
 
 ## Don'ts
 
-- Don't write implementation code for F2 before its failing test is committed.
+- Don't write implementation code for F2 or later features before its failing test is committed.
 - Don't call the real API in unit tests, and don't add network-dependent tests without the `live` marker.
 - Don't read, print or edit `.env` (denied in `.claude/settings.json`). Use `.env.example` as the reference.
 - Don't `git push`, force-push, rewrite published history or amend an approved commit.
