@@ -340,3 +340,50 @@ def test_settings_error_message_omits_the_pydantic_docs_url(tmp_path: Path, cont
         PermissionPolicy.from_file(path)
 
     assert "errors.pydantic.dev" not in str(exc_info.value)
+
+
+# F3-AC2
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        pytest.param(
+            '{"permissions": {"alow": ["read_file"]}}',
+            "permissions.alow: Extra inputs are not permitted",
+            id="unknown-key",
+        ),
+        pytest.param(
+            '{"permissions": {"deny": [1]}}',
+            "permissions.deny.0: Input should be a valid string",
+            id="list-item",
+        ),
+        pytest.param("{}", "permissions: Field required", id="missing-section"),
+    ],
+)
+def test_settings_error_names_the_file_then_the_problem_as_location_and_message(
+    tmp_path: Path, content: str, problem: str
+) -> None:
+    path = tmp_path / "settings.json"
+    path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(ValueError) as exc_info:
+        PermissionPolicy.from_file(path)
+
+    assert str(exc_info.value).splitlines() == [
+        f"Invalid permission settings in {path}:",
+        problem,
+    ]
+
+
+# F3-AC2
+def test_settings_error_lists_each_problem_on_its_own_line(tmp_path: Path) -> None:
+    path = tmp_path / "settings.json"
+    path.write_text('{"permissions": {"alow": [], "allow": "read_file"}}', encoding="utf-8")
+
+    with pytest.raises(ValueError) as exc_info:
+        PermissionPolicy.from_file(path)
+
+    assert str(exc_info.value).splitlines() == [
+        f"Invalid permission settings in {path}:",
+        "permissions.allow: Input should be a valid array",
+        "permissions.alow: Extra inputs are not permitted",
+    ]
