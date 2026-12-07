@@ -74,6 +74,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
+    try:
+        system = build_system_prompt(workspace)
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
 
     # Search from the user's cwd, not from this module's location.
     load_dotenv(find_dotenv(usecwd=True))
@@ -90,6 +95,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.goal,
         provider,
         workspace=workspace,
+        system=system,
         max_steps=args.max_steps,
         out=sys.stdout,
         err=sys.stderr,
@@ -123,6 +129,7 @@ def run_command(
     provider: LLMProvider,
     *,
     workspace: Path,
+    system: str,
     max_steps: int,
     out: TextIO,
     err: TextIO,
@@ -137,7 +144,7 @@ def run_command(
     loop = AgentLoop(
         provider,
         ToolRegistry(default_tools(workspace)),
-        system=build_system_prompt(workspace),
+        system=system,
         max_steps=max_steps,
         on_event=show,
         policy=policy,

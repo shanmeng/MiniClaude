@@ -49,7 +49,13 @@ def _run(
 ) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
     code = run_command(
-        "the goal", provider, workspace=workspace, max_steps=max_steps, out=out, err=err
+        "the goal",
+        provider,
+        workspace=workspace,
+        system=build_system_prompt(workspace),
+        max_steps=max_steps,
+        out=out,
+        err=err,
     )
     return code, out.getvalue(), err.getvalue()
 
