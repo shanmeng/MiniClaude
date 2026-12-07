@@ -5,7 +5,7 @@ argument-hint: F3 AC1
 disable-model-invocation: true
 ---
 
-# /tdd-ac: one acceptance criterion, red → green → refactor (v2)
+# /tdd-ac: one acceptance criterion, red → green → refactor (v3)
 
 Target: **$ARGUMENTS**
 
@@ -33,6 +33,9 @@ production code must be required by a test that failed first, and the git histor
   that `pyproject.toml` does not list, even one that is already installed, is a decision for the
   user: ask first.
 - No `Co-Authored-By` or other Claude attribution line in commit messages.
+- Every number you report (tests passed, failed, skipped, coverage) is quoted from the command
+  output you saw in this cycle. Do not pipe test output through `tail` or `head`. If a number is
+  not in the output, say so; never estimate it.
 - Follow CLAUDE.md: coding conventions, test layout (`tests/` mirrors `src/miniclaude/`) and the
   "done" definition.
 
@@ -40,7 +43,8 @@ production code must be required by a test that failed first, and the git histor
 
 ### 0. Preflight
 
-Run `git status --short` and `uv run pytest -q`.
+Run `git status --short` and `uv run pytest`. Do not add `-q`: `pyproject.toml` already sets
+`addopts = "-q"`, and a second `-q` hides the summary line with the test count.
 
 - **Stop** if any file is staged, if a tracked file under `src/` or `tests/` is modified, or if
   the suite is red. Report what you found; do not start a cycle on top of unrelated code changes.
@@ -98,7 +102,7 @@ check, stage, show the message `refactor(<scope>): <what>`, and wait for approva
 Finish with:
 
 - the commits made (hash and subject), or which steps are still waiting for approval;
-- the test count and the coverage of the modules this cycle touched
+- pytest's summary line, quoted exactly, and the coverage of the modules this cycle touched
   (`uv run pytest --cov=miniclaude --cov-report=term-missing`);
 - follow-ups: guard tests, extra reds you proposed, and anything you noticed but left alone;
 - if this was the feature's last AC: say the feature is complete and list every commit of the

@@ -4,6 +4,28 @@ The skill Claude Code loads is `SKILL.md` (the current version). Earlier version
 `versions/` for comparison; they are not loaded as skills. Screenshots are in
 `docs/hw5/screenshots/`.
 
+## v3 (2026-12-06)
+
+Written after running v2 on task 2, **F4 project memory file** (AC1–AC4, 9 commits from
+`9404875` to `aa02088`). A small fix; v3 has not been run on a full task yet.
+
+| # | What happened with v2 | Evidence | Change in v3 |
+|---|---|---|---|
+| 7 | In F4 AC1 the preflight and green reported "145" and "146" tests; the real counts were 288 and 289. Asked to check, Claude said it had made the numbers up: `pytest -q` printed no summary line, and it estimated from the dots instead of saying so. In AC2 it traced the cause: `pyproject.toml` sets `addopts = "-q"`, so the skill's own `uv run pytest -q` became `-qq`, which hides the summary line. | `16-f4-ac1-green.png`, `17-f4-ac1-report-counts.png`, `18-f4-ac2-red.png` | Preflight runs `uv run pytest` without `-q`. New constraint: every reported number is quoted from output seen in this cycle, test output is not piped through `tail`/`head`, and a missing number is reported as missing, never estimated. The report quotes pytest's summary line. |
+
+### How v2 did on F4
+
+Each v1 issue was checked against the F4 run:
+
+| v1 issue | Result on F4 with v2 | Evidence |
+|---|---|---|
+| 1. `&lt;` in autocomplete | Fixed: the description reads "…for example /tdd-ac F3 AC1. (project)". | `14-v2-autocomplete.png` |
+| 2. Preflight stopped on screenshots | Fixed: with up to 13 untracked screenshots, every preflight noted them and went on. | `15-f4-ac1-red.png`, `21-f4-ac3-red.png` |
+| 3. Tests edited through `cat >>` | Fixed: every file change used Write or Edit (`Update(...)`). | `15`, `18`, `21`, `25` |
+| 4. Refactor missed leftovers | Fixed: each "Refactor: skipped" listed the checks made across all cycles of F4, and the AC3 refactor found an out-of-date module docstring from before F4. | `20-f4-ac2-report.png`, `23-f4-ac3-refactor.png`, `27-f4-report.png` |
+| 5. Undeclared imports | Held: the AC3 red imported `pytest` and noted it is already a dev dependency. | `21-f4-ac3-red.png` |
+| 6. Feature-complete report | Held: the AC4 report said F4 is complete, listed all 9 commits, and suggested the CLAUDE.md and architecture.md updates without making them. | `27-f4-report.png` |
+
 ## v2 (2026-12-06)
 
 Written after running v1 on task 1, **F3 readable config errors** (AC1–AC3, 7 commits from
@@ -26,4 +48,4 @@ commits were approved first).
 ## v1 (2026-12-06, commit `1338d51`)
 
 First version: preflight, understand the AC, red, green, refactor, report, with an approval
-stop before every commit. See `versions/v1.md`.
+stop before every commit. See `versions/v1.md`; v2 is kept as `versions/v2.md`.
