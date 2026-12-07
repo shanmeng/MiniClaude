@@ -73,7 +73,8 @@ class PermissionPolicy:
         try:
             settings = _SettingsFile.model_validate_json(path.read_text(encoding="utf-8"))
         except ValidationError as exc:  # also covers malformed JSON
-            raise ValueError(f"Invalid permission settings in {path}: {exc}") from exc
+            errors = exc.errors(include_url=False)
+            raise ValueError(f"Invalid permission settings in {path}: {errors}") from exc
         permissions = settings.permissions
         return cls(
             allow=permissions.allow,
