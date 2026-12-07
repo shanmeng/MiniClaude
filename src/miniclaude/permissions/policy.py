@@ -75,6 +75,8 @@ class PermissionPolicy:
         except ValidationError as exc:  # also covers malformed JSON
             problems = "\n".join(
                 f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+                if error["loc"]
+                else error["msg"]
                 for error in exc.errors(include_url=False)
             )
             raise ValueError(f"Invalid permission settings in {path}:\n{problems}") from exc
