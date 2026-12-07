@@ -19,7 +19,7 @@ from miniclaude.llm.provider import AnthropicProvider, LLMProvider
 from miniclaude.loop import DEFAULT_MAX_STEPS, AgentLoop, RunResult
 from miniclaude.permissions.approval import Approver
 from miniclaude.permissions.policy import PermissionPolicy
-from miniclaude.prompt import SYSTEM_PROMPT
+from miniclaude.prompt import build_system_prompt
 from miniclaude.tools.builtin import default_tools
 from miniclaude.tools.registry import ToolRegistry
 
@@ -137,7 +137,7 @@ def run_command(
     loop = AgentLoop(
         provider,
         ToolRegistry(default_tools(workspace)),
-        system=SYSTEM_PROMPT,
+        system=build_system_prompt(workspace),
         max_steps=max_steps,
         on_event=show,
         policy=policy,
