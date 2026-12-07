@@ -1,11 +1,11 @@
 ---
 name: tdd-ac
-description: Run one strict TDD cycle (red, green, refactor) for a single acceptance criterion from docs/PRD.md in the MiniClaude repo, stopping for the user's approval before every commit. Use when the user types /tdd-ac <feature> <AC>, for example /tdd-ac F3 AC1.
-argument-hint: <feature> <AC>, e.g. F3 AC1
+description: Run one strict TDD cycle (red, green, refactor) for a single acceptance criterion from docs/PRD.md in the MiniClaude repo, stopping for the user's approval before every commit. Use when the user types /tdd-ac followed by a feature and an AC, for example /tdd-ac F3 AC1.
+argument-hint: F3 AC1
 disable-model-invocation: true
 ---
 
-# /tdd-ac: one acceptance criterion, red → green → refactor
+# /tdd-ac: one acceptance criterion, red → green → refactor (v2)
 
 Target: **$ARGUMENTS**
 
@@ -25,7 +25,13 @@ production code must be required by a test that failed first, and the git histor
 
 - Work on this one AC only. If it depends on another AC that is not done yet, stop and say so.
 - No production code before the red commit exists.
-- Do not add dependencies, `git push`, amend or rebase, or read or edit `.env`.
+- Change files with the Edit and Write tools, not with shell redirection (`cat >>`, `sed -i`,
+  heredocs), so every change shows up as a reviewable diff.
+- Stage files by name (`git add <path>`), never `git add -A` or `git add .`. Untracked files you
+  did not create in this cycle (screenshots, notes) are the user's; never stage them.
+- Do not add dependencies, `git push`, amend or rebase, or read or edit `.env`. Importing a package
+  that `pyproject.toml` does not list, even one that is already installed, is a decision for the
+  user: ask first.
 - No `Co-Authored-By` or other Claude attribution line in commit messages.
 - Follow CLAUDE.md: coding conventions, test layout (`tests/` mirrors `src/miniclaude/`) and the
   "done" definition.
@@ -34,8 +40,12 @@ production code must be required by a test that failed first, and the git histor
 
 ### 0. Preflight
 
-Run `git status --short` and `uv run pytest -q`. If the tree is not clean or the suite is red,
-stop and report; do not start a cycle on top of unrelated changes.
+Run `git status --short` and `uv run pytest -q`.
+
+- **Stop** if any file is staged, if a tracked file under `src/` or `tests/` is modified, or if
+  the suite is red. Report what you found; do not start a cycle on top of unrelated code changes.
+- **Do not stop** for untracked files elsewhere (for example `docs/hw5/screenshots/`). Mention
+  them in one line and continue; they stay untracked.
 
 ### 1. Understand the AC
 
@@ -50,8 +60,10 @@ satisfies the AC looks like. If the AC is missing or ambiguous, stop and ask.
 2. Run the new tests. Each must fail **for the right reason**: an assertion that shows the
    missing behavior, or a missing name the green step will add. A typo, a broken fixture or an
    import error elsewhere is not a valid red; fix the test instead.
-3. If a test passes already, say so. It is a guard, not a red: keep it only next to at least one
-   genuinely failing test, or move it to its own `test(<scope>): …` commit.
+3. If a part of the AC is already true, a test for it alone would pass at once. That is a guard,
+   not a red: say so, and either fold it into a test that also checks the missing behavior, or
+   put it next to at least one genuinely failing test, or move it to its own `test(<scope>): …`
+   commit.
 4. `uv run ruff check .` and `uv run ruff format --check .` must be clean.
 5. Stage the tests, show the diff summary and the message
    `test(<scope>): red - <Feature>-<AC> <short description>`, and wait for approval.
@@ -69,10 +81,17 @@ satisfies the AC looks like. If the AC is missing or ambiguous, stop and ask.
 
 ### 4. Refactor
 
-Look for real clean-up in the code this cycle touched: duplication, naming, a helper that
-should be extracted. A refactor changes no behavior and no tests. If there is nothing worth
-doing, write "Refactor: skipped" with a one-line reason and make no commit. Otherwise run the
-full done check, stage, show the message `refactor(<scope>): <what>`, and wait for approval.
+Review the code this cycle touched **and the code earlier cycles of the same feature added**
+(`git log --oneline -- <file>` shows them). Check each of these:
+
+- duplication, naming, or an expression that should become a helper;
+- **leftovers**: an argument, branch, import or comment that an earlier green needed but that has
+  no effect any more (for example an option whose output the code no longer reads);
+- docstrings and comments that no longer describe the code.
+
+A refactor changes no behavior and no tests. If there is nothing worth doing, write
+"Refactor: skipped" and say which of the checks above you made. Otherwise run the full done
+check, stage, show the message `refactor(<scope>): <what>`, and wait for approval.
 
 ### 5. Report
 
@@ -81,7 +100,9 @@ Finish with:
 - the commits made (hash and subject), or which steps are still waiting for approval;
 - the test count and the coverage of the modules this cycle touched
   (`uv run pytest --cov=miniclaude --cov-report=term-missing`);
-- follow-ups: guard tests, extra reds you proposed, and anything you noticed but left alone.
+- follow-ups: guard tests, extra reds you proposed, and anything you noticed but left alone;
+- if this was the feature's last AC: say the feature is complete and list every commit of the
+  feature. Do not update CLAUDE.md or other docs yourself; suggest it as a follow-up.
 
 `<scope>` is the package or module the production code lives in, for example `permissions`,
 `prompt`, `cli` or `loop`.
