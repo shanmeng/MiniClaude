@@ -19,7 +19,7 @@ from miniclaude.llm.provider import AnthropicProvider, LLMProvider
 from miniclaude.loop import DEFAULT_MAX_STEPS, AgentLoop, RunResult
 from miniclaude.permissions.approval import Approver
 from miniclaude.permissions.policy import PermissionPolicy
-from miniclaude.prompt import build_system_prompt
+from miniclaude.prompt import MEMORY_FILE_NAME, build_system_prompt
 from miniclaude.tools.builtin import default_tools
 from miniclaude.tools.registry import ToolRegistry
 
@@ -74,6 +74,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
+    try:
+        system = build_system_prompt(workspace)
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except UnicodeDecodeError:
+        print(f"error: {workspace / MEMORY_FILE_NAME} must be UTF-8 text", file=sys.stderr)
+        return EXIT_USAGE
 
     # Search from the user's cwd, not from this module's location.
     load_dotenv(find_dotenv(usecwd=True))
@@ -90,6 +98,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.goal,
         provider,
         workspace=workspace,
+        system=system,
         max_steps=args.max_steps,
         out=sys.stdout,
         err=sys.stderr,
@@ -123,6 +132,7 @@ def run_command(
     provider: LLMProvider,
     *,
     workspace: Path,
+    system: str,
     max_steps: int,
     out: TextIO,
     err: TextIO,
@@ -137,7 +147,7 @@ def run_command(
     loop = AgentLoop(
         provider,
         ToolRegistry(default_tools(workspace)),
-        system=build_system_prompt(workspace),
+        system=system,
         max_steps=max_steps,
         on_event=show,
         policy=policy,

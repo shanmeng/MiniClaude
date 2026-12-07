@@ -49,7 +49,13 @@ def _run(
 ) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
     code = run_command(
-        "the goal", provider, workspace=workspace, max_steps=max_steps, out=out, err=err
+        "the goal",
+        provider,
+        workspace=workspace,
+        system=build_system_prompt(workspace),
+        max_steps=max_steps,
+        out=out,
+        err=err,
     )
     return code, out.getvalue(), err.getvalue()
 
@@ -400,6 +406,39 @@ def test_run_sends_system_prompt_built_for_workspace_not_cwd(
     main(["run", "goal", "--workspace", str(workspace)])
     [provider] = scripted_provider.instances
     assert provider.calls[0].system == build_system_prompt(workspace)
+
+
+def test_run_with_unreadable_memory_file_exits_2_before_any_api_call(
+    clean_env: Path,
+    scripted_provider: type[_ScriptedProviderSpy],
+    capsys: pytest.CaptureFixture[str],
+) -> None:  # F5-AC1: a directory named MINICLAUDE.md exists but cannot be read as a file
+    memory_file = clean_env.resolve() / "MINICLAUDE.md"
+    memory_file.mkdir()
+    scripted_provider.script = [text_response("Done.")]
+    code = main(["run", "goal", "--workspace", str(clean_env)])
+    err = capsys.readouterr().err
+    assert (code, scripted_provider.instances) == (2, [])
+    [line] = err.splitlines()
+    assert line.startswith("error: ")
+    assert str(memory_file) in line
+
+
+def test_run_with_non_utf8_memory_file_exits_2_naming_the_file(
+    clean_env: Path,
+    scripted_provider: type[_ScriptedProviderSpy],
+    capsys: pytest.CaptureFixture[str],
+) -> None:  # F5-AC2
+    memory_file = clean_env.resolve() / "MINICLAUDE.md"
+    memory_file.write_bytes(b"Caf\xe9 rules\n")  # Latin-1, not UTF-8
+    scripted_provider.script = [text_response("Done.")]
+    code = main(["run", "goal", "--workspace", str(clean_env)])
+    err = capsys.readouterr().err
+    assert (code, scripted_provider.instances) == (2, [])
+    [line] = err.splitlines()
+    assert line.startswith("error: ")
+    assert str(memory_file) in line
+    assert "must be UTF-8 text" in line
 
 
 @pytest.mark.parametrize(
