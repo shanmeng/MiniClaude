@@ -387,3 +387,34 @@ def test_settings_error_lists_each_problem_on_its_own_line(tmp_path: Path) -> No
         "permissions.allow: Input should be a valid array",
         "permissions.alow: Extra inputs are not permitted",
     ]
+
+
+# F3-AC3
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        pytest.param(
+            '{"permissions": ',
+            "Invalid JSON: EOF while parsing a value at line 1 column 16",
+            id="truncated",
+        ),
+        pytest.param(
+            '{"permissions": {"allow": ["read_file"],}}',
+            "Invalid JSON: trailing comma at line 1 column 41",
+            id="trailing-comma",
+        ),
+    ],
+)
+def test_settings_error_reports_invalid_json_as_one_problem_with_line_and_column(
+    tmp_path: Path, content: str, problem: str
+) -> None:
+    path = tmp_path / "settings.json"
+    path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(ValueError) as exc_info:
+        PermissionPolicy.from_file(path)
+
+    assert str(exc_info.value).splitlines() == [
+        f"Invalid permission settings in {path}:",
+        problem,
+    ]
