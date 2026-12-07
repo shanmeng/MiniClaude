@@ -1,4 +1,4 @@
-"""The system prompt sent to the model on every request (D10)."""
+"""The system prompt sent to the model on every request (D10), plus MINICLAUDE.md if present."""
 
 from __future__ import annotations
 
@@ -20,9 +20,7 @@ is done, reply with a short summary of what you changed and anything the user sh
 def build_system_prompt(workspace: Path) -> str:
     """Return the system prompt for the given workspace."""
     memory_file = workspace / MEMORY_FILE_NAME
-    if not memory_file.exists():
-        return SYSTEM_PROMPT
-    contents = memory_file.read_text(encoding="utf-8")
+    contents = memory_file.read_text(encoding="utf-8") if memory_file.exists() else ""
     if not contents.strip():
         return SYSTEM_PROMPT
     return f"{SYSTEM_PROMPT}\n\n# {MEMORY_FILE_NAME}\n\n{contents}"
