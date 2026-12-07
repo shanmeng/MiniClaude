@@ -66,11 +66,39 @@ Acceptance criteria:
 7. The policy loads from a JSON file shaped `{"permissions": {"allow": [], "deny": [], "ask": []}}`. A malformed rule raises `InvalidRuleError` naming the rule.
 8. In the loop: `DENY` produces an error `tool_result` without running the tool. `ASK` calls an injected `approver` callback (the CLI prompts y/n).
 
-### F3+. Project 3 backlog (not in HW4)
+### F3. Readable config errors (HW5: built with the `/tdd-ac` skill)
+
+Deferred from HW4: `PermissionPolicy.from_file()` passes pydantic's raw error text to the user. It
+includes an internal class name, `[type=…, input_value=…]` details and a docs URL on every problem.
+
+Acceptance criteria:
+
+1. A settings-file error message does not contain pydantic's documentation URL
+   (`errors.pydantic.dev`).
+2. The message names the file, then lists each problem on its own line as `<location>: <message>`,
+   for example `permissions.alow: Extra inputs are not permitted`. It does not mention internal
+   class names (`_SettingsFile`) or pydantic's `[type=…, input_value=…]` details.
+3. Invalid JSON is reported as one problem that keeps pydantic's line and column, for example
+   `Invalid JSON: EOF while parsing a value at line 1 column 16`.
+
+### F4. Project memory file (HW5: built with the `/tdd-ac` skill)
+
+A `MINICLAUDE.md` file in the workspace root gives the agent project-specific instructions, as
+`CLAUDE.md` does for Claude Code.
+
+Acceptance criteria:
+
+1. Without `<workspace>/MINICLAUDE.md`, the system prompt is exactly the built-in prompt.
+2. When the file exists, the system prompt is the built-in prompt followed by the file's contents
+   under a heading that names the file.
+3. A file that is empty or contains only whitespace is treated as absent.
+4. `miniclaude run` uses the system prompt built for its `--workspace`, not for the current
+   directory.
+
+### Backlog (Project 3, not yet specified)
 
 - Sessions persisted to `.miniclaude/sessions/*.jsonl`, plus `--continue`.
 - Context budget tracking and `/compact` summarization.
-- A project memory file (`MINICLAUDE.md`) loaded into the system prompt.
 - Skills loaded from `.miniclaude/skills/`.
 - Server-side refusal fallback (`fallbacks`, beta): when a safety classifier declines a turn, the API retries it on a fallback model instead of ending the run.
 
