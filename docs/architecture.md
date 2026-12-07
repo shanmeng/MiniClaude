@@ -21,7 +21,7 @@ src/miniclaude/
   cli.py                  # entry point: `miniclaude run|chat`
   loop.py                 # AgentLoop, RunResult
   events.py               # typed loop events (AssistantText, ToolCallStarted, ToolCallFinished)
-  prompt.py               # SYSTEM_PROMPT constant
+  prompt.py               # SYSTEM_PROMPT, build_system_prompt(): appends <workspace>/MINICLAUDE.md (F4)
   llm/
     types.py              # Message, Text/ToolUse/ToolResult/OpaqueBlock, ToolSpec, ModelResponse
     provider.py           # LLMProvider Protocol + AnthropicProvider
